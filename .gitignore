@@ -1,0 +1,35 @@
+# Dependencies and framework output
+node_modules/
+.next/
+out/
+dist/
+build/
+*.log
+*.tsbuildinfo
+
+# Local environment files — never commit credentials
+.env
+.env.*
+!.env.example
+
+# Vercel and local tooling
+.vercel/
+.vercelignore
+.DS_Store
+.idea/
+.vscode/
+
+# Test and coverage output
+coverage/
+playwright-report/
+test-results/
+.vitest/
+
+# Supabase local development state
+supabase/.temp/
+supabase/.branches/
+
+# Private keys and local secret stores
+*.pem
+*.key
+secrets/

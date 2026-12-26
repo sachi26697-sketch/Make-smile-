@@ -1,0 +1,79 @@
+/* Phase 5 payments, publishing, account, and administration */
+.button-danger { border-color: var(--danger); background: var(--danger); color: var(--white); }
+.button-danger:hover { background: #842727; }
+.dashboard-heading-actions, .dashboard-project-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; }
+.dashboard-project-actions { justify-content: flex-end; }
+.delete-project-control { display: inline-flex; flex-direction: column; gap: 5px; }
+.delete-project-control small { max-width: 240px; color: var(--muted); }
+.checkout-page { min-height: calc(100vh - 78px); }
+.checkout-container { max-width: 850px; }
+.checkout-container > h1 { margin-bottom: 16px; font-size: clamp(2.8rem, 6vw, 5rem); }
+.checkout-intro, .account-intro { max-width: 720px; margin-bottom: 30px; }
+.checkout-panel { display: grid; gap: 22px; border: 1px solid var(--line); border-radius: var(--radius-xl); background: var(--surface); padding: 30px; box-shadow: var(--shadow-sm); }
+.checkout-step { display: grid; gap: 15px; }
+.checkout-step .eyebrow { margin-bottom: 0; }
+.checkout-panel label, .admin-plan-card label, .admin-account-form label { display: grid; gap: 6px; color: var(--ink-soft); font-size: 0.78rem; font-weight: 700; }
+.checkout-panel input:not([type='radio']), .checkout-panel select, .admin-plan-card input, .admin-account-form input { width: 100%; border: 1px solid var(--line-strong); border-radius: 11px; background: var(--white); padding: 11px 12px; color: var(--ink); font: inherit; }
+.checkout-plan-list { display: grid; gap: 10px; }
+.checkout-plan { display: flex !important; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px !important; border: 1px solid var(--line); border-radius: var(--radius-md); padding: 15px; cursor: pointer; }
+.checkout-plan.selected { border-color: var(--plum); background: var(--plum-pale); }
+.checkout-plan input { width: 18px; height: 18px; accent-color: var(--plum); }
+.checkout-plan span { display: grid; }
+.checkout-plan small { color: var(--muted); font-weight: 400; }
+.checkout-plan b { color: var(--plum); font-family: var(--font-display); font-size: 1.35rem; }
+.checkout-summary { display: flex; align-items: center; gap: 10px; border-radius: var(--radius-md); background: var(--paper); padding: 14px 16px; }
+.checkout-summary svg { width: 21px; flex: 0 0 auto; color: var(--sage); }
+.checkout-summary p { margin: 0; }
+.checkout-message, .account-message, .admin-message { margin: 0; border-radius: 12px; background: var(--marigold-pale); padding: 13px 15px; color: var(--ink-soft); font-size: 0.82rem; }
+.checkout-fine-print { color: var(--muted); font-size: 0.72rem; }
+.editor-publish-status { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: 12px 18px 0; border: 1px solid var(--mint); border-radius: 12px; background: #f2faf5; padding: 11px 14px; color: var(--success); font-size: 0.78rem; }
+.editor-publish-status svg { width: 18px; }
+.editor-publish-status a { display: inline-flex; align-items: center; gap: 5px; margin-left: auto; font-weight: 700; }
+.public-memory-page { padding: 42px 0 70px; background: var(--paper); }
+.public-memory-heading { max-width: 850px; margin-bottom: 28px; text-align: center; }
+.public-memory-heading h1 { margin-bottom: 15px; font-size: clamp(2.5rem, 5vw, 4.5rem); }
+.public-memory-heading p:not(.eyebrow) { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 0.8rem; }
+.public-memory-heading svg, .public-memory-footnote svg { width: 18px; flex: 0 0 auto; }
+.public-memory-stage { max-width: 1050px; }
+.public-memory-footnote { display: flex; align-items: center; justify-content: center; gap: 9px; max-width: 850px; margin-top: 24px; color: var(--muted); font-size: 0.75rem; text-align: center; }
+.public-memory-footnote p { margin: 0; }
+.account-container { max-width: 1000px; }
+.account-container > h1 { margin-bottom: 15px; font-size: clamp(2.5rem, 5vw, 4.2rem); }
+.account-controls { display: grid; gap: 18px; }
+.account-panel, .admin-controls > section { border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); padding: 25px; box-shadow: var(--shadow-sm); }
+.account-danger { border-color: #e8c7c7; }
+.notification-list, .account-project-list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.notification-list li, .account-project-list li { display: flex; align-items: center; justify-content: space-between; gap: 15px; border-top: 1px solid var(--line); padding-top: 13px; }
+.notification-list li.unread { border-left: 3px solid var(--coral); padding-left: 12px; }
+.notification-list p { margin: 4px 0; font-size: 0.8rem; }
+.notification-list time, .account-project-list small { color: var(--muted); font-size: 0.7rem; }
+.account-project-list strong { display: block; }
+.admin-container { max-width: 1180px; }
+.admin-controls { display: grid; gap: 18px; }
+.admin-section-heading { margin-bottom: 17px; }
+.admin-section-heading h2 { margin-bottom: 7px; font-size: 1.65rem; }
+.admin-section-heading p { margin: 0; font-size: 0.78rem; }
+.admin-plan-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.admin-plan-card { display: grid; gap: 11px; border: 1px solid var(--line); border-radius: var(--radius-md); padding: 16px; }
+.admin-checkbox { display: flex !important; align-items: center; gap: 7px !important; }
+.admin-checkbox input { width: auto !important; }
+.admin-table-wrap { overflow-x: auto; }
+.admin-table-wrap table { width: 100%; border-collapse: collapse; font-size: 0.72rem; text-align: left; }
+.admin-table-wrap th, .admin-table-wrap td { border-top: 1px solid var(--line); padding: 11px 9px; vertical-align: top; }
+.admin-table-wrap th { color: var(--muted); font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.06em; }
+.admin-table-wrap td small { display: block; color: var(--muted); overflow-wrap: anywhere; }
+.admin-actions { display: flex; gap: 6px; }
+.admin-account-form { display: flex; align-items: end; flex-wrap: wrap; gap: 12px; }
+.admin-account-form label { flex: 1 1 320px; }
+@media (max-width: 800px) {
+  .admin-plan-grid { grid-template-columns: 1fr; }
+  .checkout-panel, .account-panel, .admin-controls > section { padding: 20px; }
+  .dashboard-project-actions { justify-content: flex-start; }
+  .notification-list li, .account-project-list li { align-items: flex-start; flex-direction: column; }
+}
+@media (max-width: 520px) {
+  .checkout-plan { display: grid !important; grid-template-columns: auto 1fr; }
+  .checkout-plan b { grid-column: 2; }
+  .editor-publish-status a { margin-left: 0; }
+  .public-memory-heading p:not(.eyebrow) { align-items: flex-start; text-align: left; }
+}
