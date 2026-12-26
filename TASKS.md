@@ -2,7 +2,7 @@
 
 **Status convention:** `[x]` means the scoped code, tests, and documentation are complete locally. `[ ]` means the task remains unfinished or requires an external service, real-account verification, or explicit approval. Historical phase labels are retained for traceability.
 
-**Current phase:** Phase 6 publishing/QR implementation is local. Phase 5 payment/lifecycle and Phase 4 editor code also exist locally. The Phase 5 entitlement-window and Phase 6 publishing migrations are unapplied drafts; live external journeys, deployment, and launch remain open.
+**Current phase:** Phase 5/6/7 SQL is applied on Make smile, including the Phase 6 access-window correction and two Phase 7 corrective migrations. Targeted Phase 7 rollback probes passed; the current edited Phase 5/6 fixture files have not been rerun in full. Smile Creation still needs a schema-compatible apply review because its independent `sc` schema is incompatible with these migrations. Live external journeys, production deployment, and launch remain open.
 
 ## Approval gate
 
@@ -31,7 +31,7 @@
 - [x] Pin installed Next.js, React, Tailwind, Supabase SSR, Zod, Vitest, and Playwright versions; use native CSS/IntersectionObserver instead of Framer Motion.
 - [x] Create the Next.js App Router foundation, TypeScript configuration, Tailwind setup, and original design tokens.
 - [ ] Create isolated development and test Supabase projects; configure Auth, Storage, and environment separation. A connected project exists, but environment isolation is not verified.
-- [x] Add versioned PostgreSQL migrations for the foundation schema, indexes, constraints, functions, RLS, Storage, and least-privilege grants. Sixteen local migration files exist; recorded Phase 3/4/5 remote records must be reconciled rather than blindly replayed.
+- [x] Add versioned PostgreSQL migrations for the foundation schema, indexes, constraints, functions, RLS, Storage, and least-privilege grants. Twenty local migration files exist; recorded Phase 3–7 remote records have been reconciled. Do not blindly replay them.
 - [x] Add saved SQL-role/RLS and subsequent Storage/version-history/payment/lifecycle verification scripts; their rolled-back remote runs passed as recorded in `PROJECT_STATUS.md`.
 - [x] Implement browser, server, and service-only Supabase clients with strict server boundaries and unit coverage. Real privileged access still requires configuration and verification.
 - [ ] Implement and verify Supabase Auth SSR session refresh using the file convention matching the pinned Next.js version. The Next.js 16 `proxy.ts` exists, but real sessions are untested.
@@ -77,7 +77,7 @@
 - [ ] Verify successful edit/save/recovery/history/media round-trips with a real isolated Auth user and verified, unexpired entitlement.
 - [ ] Verify real Storage API upload/download/delete behavior and real email delivery in an isolated environment.
 
-## Phase 5 — Payments, entitlement windows, expiry, deletion, and admin (implemented locally; live verification pending)
+## Phase 5 — Payments, entitlement windows, expiry, deletion, and admin (SQL applied on Make smile; live verification pending)
 
 - [x] Add the three approved one-time plans to the database and server-side plan catalog.
 - [x] Implement server-created Razorpay orders using integer INR paise and database amounts.
@@ -88,23 +88,34 @@
 - [x] Add payment reconciliation, failure states, and safe retry behavior in local handlers/RPCs.
 - [x] Test that no access is granted from browser-supplied success fields alone through local contract/security tests.
 - [x] Implement request-time expiry checks for editor, share, and media boundaries; lifecycle functions and the `/api/cron/process` handler exist locally.
+- [x] Apply the Phase 5 entitlement-window migration on Make smile as `20261226093613`/`phase5_entitlement_window`; earlier saved fixture versions passed in rollback, while the current edited fixture awaits a full rerun.
 - [x] Implement idempotent project deletion jobs, Storage API deletion code, database cleanup, audit records, manual project deletion, and independent account deletion handlers with reauthentication.
 - [x] Add in-app notification metadata and server-verified admin overview/action handlers.
 - [ ] Verify live Razorpay Test mode, duplicate/out-of-order webhooks, captured-status lookup, real expiry/deletion/concurrency/failure behavior, Storage API cleanup, Auth deletion, email delivery, and Vercel scheduling.
 - [ ] Select the email provider/sender domain and approve minimized payment/audit retention with the appropriate owner/legal review.
 
-## Phase 6 — Publishing, public snapshots, sharing, and QR (implemented locally; migration/live journey pending)
+## Phase 6 — Publishing, public snapshots, sharing, and QR (SQL applied on Make smile; live journey and current fixture rerun pending)
 
 - [x] Implement immutable publish snapshots, high-entropy public slugs, owner/public share routes, and the canonical `/s/[slug]` route.
 - [x] Generate QR codes on the server with the installed `qrcode` library; test PNG/SVG/data-URL generation and canonical target validation.
 - [x] Implement authorized public media delivery in addition to the existing private draft media route, including snapshot reference/project/media-type checks.
 - [x] Add Open Graph/Twitter metadata, canonical URLs, robots/noindex handling for share and unavailable routes; sitemap/robots App Router files remain planned.
-- [x] Add publish/QR route, public snapshot, QR generation, dashboard, editor, and responsive mock checks. Current unit result: **130 tests across 25 files**; typecheck and production build pass.
-- [x] Pass a combined rollback-only Phase 6 SQL behavior probe covering snapshot creation, owner metadata, cross-user denial, published-media deletion protection, expiry, and deleted-publication non-resurrection; follow-up found no helper functions or fixture rows.
-- [ ] Deliberately review, reconcile, and apply `20261226060000_phase6_publishing.sql` only with explicit approval in an appropriate test environment. It is currently an unapplied local draft.
+- [x] Add publish/QR route, public snapshot, QR generation, dashboard, editor, and responsive mock checks. Current full unit result: **226 tests across 33 files**; typecheck and production build pass.
+- [x] Earlier versions of the saved rollback-only Phase 6 fixture passed on Make smile, covering snapshot creation, owner metadata, cross-user denial, published-media deletion protection, expiry, and deleted-publication non-resurrection; follow-up found no helper functions or fixture rows.
+- [ ] Rerun the current edited `supabase/tests/phase6_publishing_verification.sql` in a full rollback transaction; its new stale-metadata/current-entitlement and linked-draft-version assertions have not been rerun in full since those edits.
+- [x] Apply `supabase/migrations/20261226060000_phase6_publishing.sql` on Make smile as remote `20261226093630`/`phase6_publishing` and `supabase/migrations/20261226093640_phase6_access_window_fix.sql` as remote `20261226100909`/`phase6_access_window_fix`; do not resend either migration.
 - [ ] Prove with real isolated Auth/entitlement/Storage/payment fixtures that draft edits do not leak into a publication until republish and that expiry disables public access/media immediately.
 - [ ] Scan the QR code against the production canonical HTTPS URL and complete full Phase 6 desktop/mobile E2E coverage; scratch mock checks are not live evidence.
 - [ ] Deploy only after security review, environment configuration, and explicit approval.
+
+## Phase 7 — Super admin, catalog, and administration (SQL applied/validated on Make smile; live journey pending)
+
+- [x] Implement the responsive `/admin` workspace, verified-admin APIs, service-only user directory, audited catalog/access/moderation/lifecycle RPCs, safe previews, suspension checks, and dynamic catalog/version lookup.
+- [x] Record the original Phase 7 apply on Make smile as remote `20261226101058`/`phase7_super_admin`; the current local `supabase/migrations/20261227000000_phase7_super_admin.sql` includes later corrections and must not be replayed. Apply the corrective `20261227000100_phase7_publication_fix.sql` as `20261226101340`/`phase7_publication_fix` and `20261227000200_phase7_entitlement_scope_fix.sql` as `20261226101512`/`phase7_entitlement_scope_fix`. Do not resend these migrations.
+- [x] Pass rollback-only probes `phase7_admin_user_behavior_passed`, `phase7_template_publication_behavior_passed`, and `phase7_entitlement_revoke_behavior_passed`; verify 27 administrative/helper functions have no browser/service privilege violations and follow-up fixture cleanup returned zero rows. The valid owner revoke probe confirmed public denial, future metadata preservation, current-row revocation, and future-row preservation; cross-user behavior remains unproven because the project/owner foreign key rejects that fixture.
+- [x] Add local route/catalog/security contracts and static regression assertions for the publication ID lookup and five entitlement owner filters. The full local suite passes **226 tests across 33 files** plus typecheck; these assertions are not live SQL evidence.
+- [ ] Verify real admin Auth/password reauthentication, suspended sessions, browser/REST/Storage mutations, payment/entitlement preservation, deletion workflows, responsive admin journeys, and full Phase 7 E2E coverage.
+- [ ] Review and apply a schema-compatible Phase 7 migration to Smile Creation (`rmbewwsxzfljfdnzdvbu`) separately; it remains at `20261225143926`, and Make smile SQL must not be replayed into its independent `sc`/`sc_*` schema.
 
 ## Production hardening and launch (separate gate; not started)
 

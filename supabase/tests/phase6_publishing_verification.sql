@@ -74,6 +74,50 @@ begin
   end if;
 end $$;
 
+-- Denormalized project/site timestamps are lifecycle metadata, not an
+-- authorization override. Current entitlement rows must keep both the public
+-- snapshot and owner metadata usable even when those caches are stale.
+update public.user_projects set access_expires_at = now() - interval '1 day'
+where id = '50000000-0000-4000-8000-000000000610';
+update public.published_sites set published_at = now() - interval '2 days', access_expires_at = now() - interval '1 day'
+where slug = 'phase6publicslug12345';
+do $$
+declare
+  v_public jsonb;
+  v_overview jsonb;
+begin
+  select public.get_public_site_snapshot('phase6publicslug12345') into v_public;
+  if v_public is null then
+    raise exception 'stale site metadata overrode a current entitlement';
+  end if;
+  select public.list_my_websites('10000000-0000-4000-8000-000000000610') into v_overview;
+  if v_overview is null or jsonb_array_length(v_overview) <> 1
+    or not coalesce((v_overview->0->>'canEdit')::boolean, false) then
+    raise exception 'owner overview did not preserve current editing access';
+  end if;
+  if (v_overview->0->>'accessExpiresAt')::timestamptz <= now()
+    or (v_overview->0->>'publicationExpiresAt')::timestamptz <= now() then
+    raise exception 'owner overview returned stale access timestamps';
+  end if;
+end $$;
+
+-- The exact linked project version must also remain published. A draft or
+-- tampered version cannot become a public snapshot merely because its JSON
+-- happens to match the publication snapshot.
+update public.user_projects set access_expires_at = now() + interval '1 day'
+where id = '50000000-0000-4000-8000-000000000610';
+update public.published_sites set access_expires_at = now() + interval '1 day'
+where slug = 'phase6publicslug12345';
+update public.project_versions set status = 'draft'
+where id = (select project_version_id from public.published_sites where slug = 'phase6publicslug12345');
+do $$ begin
+  if public.get_public_site_snapshot('phase6publicslug12345') is not null then
+    raise exception 'non-published project version remained publicly readable';
+  end if;
+end $$;
+update public.project_versions set status = 'published'
+where id = (select project_version_id from public.published_sites where slug = 'phase6publicslug12345');
+
 -- A different authenticated user cannot use the owner's project or entitlement.
 reset role;
 set local role authenticated;

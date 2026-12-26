@@ -2,10 +2,24 @@
 
 ## Status and deployment boundary
 
-Phase 7 is implemented and validated locally as a draft. The migration
-`supabase/migrations/20261227000000_phase7_super_admin.sql` is **not applied**.
-No remote schema, data, Storage, Auth, or deployment change is part of this work.
-Applying it or deploying the associated APIs requires separate explicit approval.
+Phase 7 SQL was applied to the Make smile Supabase project
+(`yynwunchrpkbzvvxmloz`). The original transactional migration has remote record
+`phase7_super_admin` = `20261226101058`; the current local source
+`supabase/migrations/20261227000000_phase7_super_admin.sql` now includes later
+publication and owner-scope corrections and must not be replayed as a new apply.
+The corrective migrations `20261227000100_phase7_publication_fix.sql` and
+`20261227000200_phase7_entitlement_scope_fix.sql` have remote records
+`phase7_publication_fix` = `20261226101340` and
+`phase7_entitlement_scope_fix` = `20261226101512`. Do not resend any of these
+applied migrations.
+
+Smile Creation (`rmbewwsxzfljfdnzdvbu`) was inspected but not changed: it uses
+an independent `sc`/`sc_*` application schema rather than Make smile's `public`
+schema. Its Phase 7 apply remains pending a schema-compatible migration and
+review; the Make smile SQL was not blindly replayed there. No Vercel deployment
+or production launch was performed. Any further Phase 7 migration apply or API
+deployment still requires separate explicit review and approval; the existing
+Make smile apply is not production launch approval.
 
 The application still falls back to the static template registry when the public
 catalog client is unavailable or the pre-Phase 7 schema cannot serve a query.
@@ -24,8 +38,8 @@ not silently replaced with static templates.
 - Admin mutations require a same-origin request. Destructive and privileged
   actions additionally require recent-password verification.
 - Service-role access is never imported into client components. Administrative
-  RPCs are revoked from browser roles in the draft migration and granted only to
-  `service_role`.
+  RPCs are revoked from browser roles in the applied Phase 7 migration set and
+  granted only to `service_role`.
 
 ## Local workspace and APIs
 
@@ -48,11 +62,13 @@ Payments and orders are read-only in the workspace. Plan edits change defaults
 for new orders only; existing order, payment, entitlement, and published snapshot
 records are not rewritten.
 
-## Database draft
+## Database migration and validation
 
 The transactional migration adds suspension metadata, catalog/version metadata,
 support assignment fields, a service-only user directory, schema/configuration
-checks, and narrow administrative RPCs. It includes:
+checks, and narrow administrative RPCs. The corrective migrations fix the
+template publication ID lookup and keep entitlement-revocation lifecycle queries
+scoped to the entitlement owner. It includes:
 
 - last-administrator protection and serialized role changes;
 - self-suspension prevention and Auth/profile suspension updates;
@@ -66,9 +82,16 @@ checks, and narrow administrative RPCs. It includes:
   workflows;
 - audit writes in the same database transaction as each mutation.
 
-The migration has local static/contract tests, but no local PostgreSQL runtime is
-available in this workspace. Live SQL execution and rollback verification remain
-required before an approved remote apply.
+The Phase 7 migration set has local static/contract tests and was executed on
+Make smile through the original and corrective records above. Rollback-only live
+probes passed `phase7_admin_user_behavior_passed`,
+`phase7_template_publication_behavior_passed`, and
+`phase7_entitlement_revoke_behavior_passed`. The 27 administrative/helper
+functions were checked with zero anon/authenticated execute or missing
+service_role execute violations; the service-only user directory also passed its
+privilege check. Follow-up queries returned zero probe users, roles, projects,
+sites, entitlements, templates, and categories. These are database behavior
+checks, not live Auth/REST/Storage/provider journeys.
 
 ## Catalog and renderer compatibility
 
@@ -98,9 +121,10 @@ npm test
 npm run build
 ```
 
-The full local suite currently passes **221 tests across 32 files**, including
-renderer, exact-version, preview-path, pagination, and moderation regressions.
-The Phase 7 tests use mocked Supabase boundaries and local source/contract
-checks. They do not claim live Auth, REST, Storage, SQL, payment-provider, or
-production verification. See `TESTING_STRATEGY.md` for the complete test inventory
-and remaining integration gates.
+The full local suite currently passes **226 tests across 33 files**, including
+renderer, exact-version, preview-path, pagination, moderation, publication-ID,
+and owner-scoping regressions. The Phase 7 tests use mocked Supabase boundaries
+and local source/contract checks; the separate rolled-back SQL probes above
+provide database behavior evidence. They do not claim live Auth, REST, Storage,
+payment-provider, or production verification. See `TESTING_STRATEGY.md` for the
+complete test inventory and remaining integration gates.

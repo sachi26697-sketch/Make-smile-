@@ -1,9 +1,8 @@
 begin;
 
--- Phase 7: Super Admin panel. LOCAL DRAFT — do not apply or deploy without
--- explicit approval. The connected project has already been inspected read-only.
--- All administrative mutations are service-role RPCs. The Next.js route also
--- verifies the Auth user and user_roles before calling these functions.
+-- Phase 7: Super Admin panel. All administrative mutations are service-role
+-- RPCs. The Next.js route also verifies the Auth user and user_roles before
+-- calling these functions.
 
 alter table public.profiles
   add column if not exists suspended_at timestamptz,
@@ -428,7 +427,7 @@ begin
   select * into v_version from public.template_versions where id = p_version_id for update;
   if not found then raise exception 'Template version not found'; end if;
   if v_version.status <> 'draft' then raise exception 'Only draft template versions can be published'; end if;
-  select template_id into v_template_id from public.templates where id = v_version.template_id for update;
+  select id into v_template_id from public.templates where id = v_version.template_id for update;
   select editable_fields into v_fields from public.template_schemas where template_version_id = p_version_id;
   if v_fields is null then raise exception 'Template schema is required before publication'; end if;
   perform public.phase7_validate_configuration(v_version.configuration);
@@ -691,20 +690,21 @@ begin
   if not found then raise exception 'Entitlement not found'; end if;
   update public.access_entitlements set status = 'revoked', updated_at = now() where id = p_entitlement_id;
   select max(expires_at) into v_future_expiry from public.access_entitlements
-  where project_id = v_entitlement.project_id and status = 'active' and starts_at > now() and expires_at > now();
-  if not exists (select 1 from public.access_entitlements where project_id = v_entitlement.project_id and status = 'active' and starts_at <= now() and expires_at > now())
+  where project_id = v_entitlement.project_id and user_id = v_entitlement.user_id
+    and status = 'active' and starts_at > now() and expires_at > now();
+  if not exists (select 1 from public.access_entitlements where project_id = v_entitlement.project_id and user_id = v_entitlement.user_id and status = 'active' and starts_at <= now() and expires_at > now())
     and v_future_expiry is not null then
     update public.user_projects set access_expires_at = v_future_expiry, updated_at = now() where id = v_entitlement.project_id;
     update public.published_sites set access_expires_at = v_future_expiry, updated_at = now() where project_id = v_entitlement.project_id and status = 'active';
-  elsif not exists (select 1 from public.access_entitlements where project_id = v_entitlement.project_id and status = 'active' and starts_at <= now() and expires_at > now()) then
+  elsif not exists (select 1 from public.access_entitlements where project_id = v_entitlement.project_id and user_id = v_entitlement.user_id and status = 'active' and starts_at <= now() and expires_at > now()) then
     update public.user_projects set access_expires_at = now(), disabled_at = coalesce(disabled_at, now()), updated_at = now() where id = v_entitlement.project_id;
     update public.published_sites set status = 'disabled', disabled_at = coalesce(disabled_at, now()), updated_at = now() where project_id = v_entitlement.project_id and status = 'active';
   else
     update public.published_sites set
-      access_expires_at = (select max(expires_at) from public.access_entitlements where project_id = v_entitlement.project_id and status = 'active' and starts_at <= now() and expires_at > now()),
+      access_expires_at = (select max(expires_at) from public.access_entitlements where project_id = v_entitlement.project_id and user_id = v_entitlement.user_id and status = 'active' and starts_at <= now() and expires_at > now()),
       updated_at = now() where project_id = v_entitlement.project_id and status = 'active';
     update public.user_projects set
-      access_expires_at = (select max(expires_at) from public.access_entitlements where project_id = v_entitlement.project_id and status = 'active' and starts_at <= now() and expires_at > now()),
+      access_expires_at = (select max(expires_at) from public.access_entitlements where project_id = v_entitlement.project_id and user_id = v_entitlement.user_id and status = 'active' and starts_at <= now() and expires_at > now()),
       updated_at = now() where id = v_entitlement.project_id;
   end if;
   insert into public.admin_audit_logs (actor_id, action, entity_type, entity_id, metadata)
@@ -791,7 +791,7 @@ begin
   for v_function in
     select p.oid::regprocedure as signature from pg_proc p
     where p.pronamespace = 'public'::regnamespace
-      and (p.proname like 'admin\_%' escape '\' or p.proname in ('assert_phase7_admin', 'phase7_validate_configuration', 'phase7_validate_renderer_key', 'validate_phase7_template_schema', 'phase7_protect_profile_suspension'))
+      and (position('admin_' in p.proname) = 1 or p.proname in ('assert_phase7_admin', 'phase7_validate_configuration', 'phase7_validate_renderer_key', 'validate_phase7_template_schema', 'phase7_protect_profile_suspension'))
   loop
     execute format('revoke all on function %s from public, anon, authenticated', v_function.signature);
     execute format('grant execute on function %s to service_role', v_function.signature);

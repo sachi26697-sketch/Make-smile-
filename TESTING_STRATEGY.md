@@ -1,12 +1,12 @@
 # Testing Strategy
 
-**Status:** Phase 2–7 local unit coverage passes (**221 tests across 32 files**), with historical desktop/mobile browser coverage and focused Phase 6 mock Chromium checks. Saved SQL-role/RLS, Storage, version-history, payment, multi-entitlement, lifecycle, and targeted entitlement-window checks passed in rolled-back remote transactions. A combined Phase 6 rollback-only SQL behavior probe also passed and left no helper functions or fixture rows. The Phase 5 entitlement-window, Phase 6 publishing, and Phase 7 migrations remain unapplied; Phase 7 has mocked route/catalog tests and local source/contract checks, but no live SQL execution. Live Auth, REST, Storage API, Razorpay, publishing, email, full Phase 6/7 E2E, and production lifecycle journeys remain unverified.
+**Status:** Phase 2–7 local unit coverage passes (**226 tests across 33 files**), with historical desktop/mobile browser coverage and focused Phase 6 mock Chromium checks. Earlier saved Phase 5/6 fixture versions passed in rolled-back remote transactions on Make smile; the current edited fixture files have not been rerun in full. Phase 5/6/7 migrations and two Phase 7 corrective migrations are applied on Make smile; targeted rollback-only Phase 7 admin/user, template-publication, and entitlement-revoke probes passed and left zero fixture rows. Smile Creation was not changed because its independent schema is incompatible with these Make smile migrations. Live Auth, REST, Storage API, Razorpay, publishing, email, full Phase 6/7 E2E, and production lifecycle journeys remain unverified.
 
 ## Current implementation inventory
 
 | Suite | Command | Verified result |
 | --- | --- | --- |
-| Unit | `npm test` | **221 tests passed across 32 files**, including Phase 7 admin/catalog/security contracts |
+| Unit | `npm test` | **226 tests passed across 33 files**, including Phase 7 admin/catalog/security and SQL regression contracts |
 | Browser (historical) | `npm run test:e2e` | 112 tests passed against the rebuilt production server across desktop and mobile Chromium; this predates Phase 6 and was not rerun for Phase 6 |
 | Phase 6 mock browser | Custom desktop/mobile Chromium checks against the local fixture | Active/expired rendering, canonical metadata, QR download controls, and private-field exclusion passed; not live Supabase evidence |
 | Type checking | `npm run typecheck` | Passed |
@@ -16,8 +16,9 @@
 | Phase 4 payload guards | Remote probes plus `tests/unit/phase4-database.test.ts` | All 13 valid/default payloads accepted; unknown content field rejected |
 | Phase 4 Storage | `supabase/tests/phase4_storage_verification.sql` | Passed in one rolled-back remote transaction for active, cross-user, missing-object, existing-object, and expired-entitlement cases |
 | Phase 4 version history | `supabase/tests/phase4_version_history_verification.sql` | Passed in one rolled-back remote transaction for titled manual snapshots and title/content restoration as a new version |
-| Phase 5 payments/lifecycle | `supabase/tests/phase5_*.sql` | Saved payment, multi-entitlement, and lifecycle scripts passed in rollback; targeted payment-extension, future-window, publish-window, and final-expiry transactions also passed |
-| Phase 6 publishing | Combined rollback-only draft/fixture probe; reusable script `supabase/tests/phase6_publishing_verification.sql` | Passed `phase6_publishing_verification_passed` for snapshot creation, owner metadata, cross-user denial, published-media deletion protection, expiry, and deleted-publication non-resurrection; follow-up found zero helper functions and zero fixture rows. Not a live Auth/REST/Storage journey |
+| Phase 5 payments/lifecycle | `supabase/tests/phase5_*.sql` | Earlier saved payment, multi-entitlement, lifecycle, and entitlement-window fixture versions passed in rollback; the current edited entitlement-window fixture awaits a full rerun. The historical pass marker was `phase5_entitlement_window_verification_passed`, with `status = 'pending'` preserved |
+| Phase 6 publishing | Saved fixture `supabase/tests/phase6_publishing_verification.sql` | An earlier saved version passed `phase6_publishing_verification_passed` for owner metadata, cross-user denial, published-media protection, expiry, and deleted-publication non-resurrection; current stale-metadata/linked-draft-version additions await a full rerun. Follow-up found zero fixture rows. Not a live Auth/REST/Storage journey |
+| Phase 7 SQL behavior | Rollback-only admin/user, template-publication, and entitlement-revoke probes | Passed `phase7_admin_user_behavior_passed`, `phase7_template_publication_behavior_passed`, and `phase7_entitlement_revoke_behavior_passed`; 27 administrative/helper functions had zero browser/service privilege violations and fixture cleanup returned zero rows |
 | Focused security unit tests | `tests/unit/phase5-public-availability.test.ts`, `phase5-reauthentication.test.ts`, `phase5-deletion-routes.test.ts` | Public `410`/`404` headers, matching-user password checks, rate limits, and deletion-RPC denial pass |
 | Cron and public-media routes | `tests/unit/phase5-lifecycle-routes.test.ts` | Missing/invalid cron authorization is denied; exact bearer authorization runs cleanup; expired/disabled media returns `410` and deleted media returns `404`, both with noindex/no-store |
 | Secret scan | `detect-secrets scan` with all plugins | Historical source scan passed; run again before release and in CI |
@@ -26,12 +27,12 @@ The Playwright inventory covers all 13 anonymous read-only demos, disclosures, h
 
 Its responsive tests check 19 routes at 320, 360, 390, 768, 1024, 1440, and 1920px in desktop and iPhone 13 Chromium projects: 133 combinations per project, 266 total.
 
-`tests/integration` remains placeholder-only. `supabase/tests/phase3_rls_verification.sql`, `supabase/tests/phase4_storage_verification.sql`, `supabase/tests/phase4_version_history_verification.sql`, and `supabase/tests/phase6_publishing_verification.sql` are saved SQL verification scripts/fixtures; the Phase 6 combined probe passed in a rolled-back remote transaction, while the saved script is available for a deliberate rerun. They are not live Auth/REST/Storage/email journeys. Real account tests require an isolated Supabase project and must not simulate successful auth states.
+`tests/integration` remains placeholder-only. `supabase/tests/phase3_rls_verification.sql`, `supabase/tests/phase4_storage_verification.sql`, `supabase/tests/phase4_version_history_verification.sql`, `supabase/tests/phase5_entitlement_window_verification.sql`, and `supabase/tests/phase6_publishing_verification.sql` are saved SQL verification scripts/fixtures. Earlier saved Phase 5 and Phase 6 fixture versions passed in rolled-back remote transactions on Make smile, with zero fixture rows after cleanup; the current local edits have not been rerun in full. Phase 7 targeted rollback-only behavior probes also passed. These are not live Auth/REST/Storage/email journeys. Real account tests require an isolated Supabase project and must not simulate successful auth states.
 
 ## 1. Test pyramid
 
 1. **Implemented unit tests:** pricing/duration copy, marketplace/navigation, strict template/editor schemas, server-rendered editor fields, content sanitization, asset signatures, HTTP/Auth validation, rate limits, Supabase/service-client boundaries, migration guards, payment helpers, public availability, and destructive-route reauthentication.
-2. **Implemented SQL verification and planned integration tests:** saved rolled-back scripts cover Phase 3 RLS/claims, Phase 4 Storage guards/version history, Phase 5 payment/multi-entitlement/lifecycle behavior, and a combined Phase 6 publishing probe. Targeted entitlement-window transactions cover extension, future starts, publishing, and final expiry. Real Storage API and live provider journeys remain integration gates; `tests/integration` is placeholder-only.
+2. **Implemented SQL verification and planned integration tests:** saved rolled-back scripts cover Phase 3 RLS/claims, Phase 4 Storage guards/version history, Phase 5 payment/multi-entitlement/lifecycle and entitlement-window behavior, and the Phase 6 publishing fixture. Earlier saved Phase 5/6 fixture versions passed; the current edited Phase 5/6 fixture files still need full rollback reruns. Targeted entitlement-window transactions cover extension, future starts, publishing, and final expiry. Phase 7 targeted rollback-only probes cover admin/user controls, template publication, and entitlement revocation. Real Storage API and live provider journeys remain integration gates; `tests/integration` is placeholder-only.
 3. **Implemented end-to-end tests:** anonymous catalog/demos/locked studio, all 13 locked canvases, responsive device switching, anonymous session/API denial, origin rejection, Auth setup states, redirects, mobile navigation, unknown-route 404, and reduced motion. Focused Phase 6 mock Chromium checks cover active/expired pages, canonical metadata, QR controls, and private-field exclusion. Full Phase 6 E2E, live payment test mode, real publish/QR, real expiry, manual/account deletion, and admin journeys remain integration/release cases.
 4. **Implemented security tests and planned cases:** current coverage includes cross-origin/spoofed-host rejection, invalid Auth input, upload validation/signatures, service-key fail-closed behavior, SQL cross-user/expired Storage denial, missing-object registration rejection, migration guards, public `410`/`404` responses, and missing/failed reauthentication denial. Forged live sessions, live payment replay/signatures, XSS/URL storage payloads, scheduler denial, and live admin denial remain integration/release cases.
 5. **Implemented UX/accessibility tests and planned cases:** current coverage includes mobile/desktop viewports, reduced motion, visible public interactions, and mobile Escape/navigation. Keyboard-only editable studio operation, touch editing, contrast auditing, and screen-reader testing with a real account remain planned.
@@ -85,7 +86,7 @@ Playwright starts `npm run dev` when necessary. To test production, run `npm run
 ### Publishing and QR
 
 - Unit tests cover active publish route contracts, canonical URL fail-closed behavior, QR PNG/SVG generation, and status handling.
-- The rollback-only SQL probe covers snapshot creation, owner metadata, cross-user denial, published-media deletion protection, expiry, and deleted-publication non-resurrection.
+- An earlier rollback-only SQL fixture version covered snapshot creation, owner metadata, cross-user denial, published-media deletion protection, expiry, and deleted-publication non-resurrection. The current edited fixture's stale-metadata and linked-draft-version assertions await a full rollback rerun.
 - Real active paid project publish to an anonymous URL and QR scanning against the production canonical HTTPS URL remain live integration gates.
 - Draft edits not leaking into a snapshot until republish, and disabled/expired/deleted route behavior with real Supabase, remain live integration gates.
 
@@ -130,7 +131,7 @@ A release requires:
 - Real isolated Auth/entitlement/Storage/email journeys passing.
 - Documentation/status updated and no secrets/artifacts committed.
 
-## 6. Phase 7 local coverage and open gates
+## 6. Phase 7 coverage and open gates
 
 - `phase7-admin.test.ts` covers verified-admin/origin/password denial and every new RPC mapping, including legacy workflow compatibility.
 - `phase7-admin-resources.test.ts` covers exact counts (including missing-count failure), bounded ranges, allowlisted filters, relation normalization, and safe provider errors.
@@ -138,9 +139,9 @@ A release requires:
 - `phase7-authz.test.ts` covers suspended sessions, pre-Phase 7 missing columns, and fail-closed database errors.
 - `phase7-catalog.test.ts` covers database mapping, inactive categories, empty catalogs, thrown-client/static fallback, safe routes, inherited renderers, invalid pointers, and exact published/archived-version behavior.
 - `phase7-renderer.test.ts` covers the explicit renderer allowlist, legacy renderer preservation, generic database rendering, and version-mismatch failure.
-- `phase7-database.test.ts` is a local source/contract check only; it is not SQL execution evidence.
+- `phase7-database.test.ts` is a local source/contract check, including the publication-ID and owner-scoping regressions; it is not SQL execution evidence by itself.
 
-Still required before release: execute the Phase 7 migration in an approved disposable environment with rollback verification, then test real admin Auth/Storage, suspended sessions, category/template versioning, payment/entitlement preservation, deletion workflows, and responsive admin browser journeys.
+The Make smile Phase 7 migration and rollback-only SQL behavior checks are complete. Still required before release: test real admin Auth/Storage, suspended sessions, category/template versioning, payment/entitlement preservation, deletion workflows, and responsive admin browser journeys. Smile Creation needs a separate schema-compatible migration/review before any Phase 7 apply there.
 
 ## 7. Manual QA checklist
 

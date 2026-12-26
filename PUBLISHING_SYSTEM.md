@@ -1,6 +1,6 @@
 # Publishing System
 
-**Status:** Phase 6 publishing/QR implementation exists locally and has unit, typecheck, production-build, and rollback-only SQL behavior coverage. The Phase 6 migration is an unapplied local draft. No production deployment, live Supabase/Auth/Storage publication journey, or launch approval has occurred.
+**Status:** Phase 6 publishing/QR and the Phase 6 access-window correction are applied on Make smile. An earlier saved Phase 6 fixture version passed in a rolled-back remote transaction; the current edited fixture, which adds stale-metadata and linked-draft-version checks, has not been rerun in full. No new Vercel deployment or production launch occurred. Live Supabase/Auth/Storage/payment publication journeys and production scheduling remain unverified.
 
 ## 1. Publish requirements
 
@@ -72,6 +72,8 @@ At expiry, request-time checks disable public access immediately even if the cle
 
 Implemented local coverage includes slug entropy/conflict handling, canonical URL validation, publish/QR route contracts, QR PNG/SVG generation, strict public snapshot parsing, public-safe settings, availability status handling, and responsive mock browser checks.
 
-A combined rollback-only Phase 6 SQL probe passed `phase6_publishing_verification_passed` for snapshot creation, owner metadata, cross-user denial, published-media deletion protection, expiry, and deleted-publication non-resurrection. A follow-up query found zero new helper functions and zero disposable fixture rows. The reusable fixture is `supabase/tests/phase6_publishing_verification.sql`; it is not a live Auth/REST/Storage journey.
+An earlier saved version of `supabase/tests/phase6_publishing_verification.sql` passed `phase6_publishing_verification_passed` in a rolled-back remote transaction after the Phase 6 access-window fix. That run covered snapshot creation, owner metadata, cross-user denial, published-media deletion protection, expiry, and deleted-publication non-resurrection. Follow-up queries found zero disposable users, projects, sites, and jobs.
 
-Before release, still require real isolated Auth/entitlement/Storage/payment publication and expiry journeys, QR scanning against the production canonical URL, full Phase 6 E2E coverage, a deliberate reviewed migration apply in a test environment, and explicit deployment/launch approval.
+The current local fixture additionally asserts stale-metadata/current-entitlement behavior and linked draft-version public denial. Those additions have not been rerun in full since the edits, so they remain pending validation. This database behavior evidence is not a live Auth/REST/Storage journey.
+
+Before release, still require a full rollback rerun of the current fixture, real isolated Auth/entitlement/Storage/payment publication and expiry journeys, QR scanning against the production canonical URL, full Phase 6 E2E coverage, and explicit deployment/launch approval. The Make smile SQL apply and earlier fixture validation do not constitute production deployment approval.
