@@ -1,12 +1,12 @@
 # Testing Strategy
 
-**Status:** Phase 2–7 local unit coverage passes (**226 tests across 33 files**), with historical desktop/mobile browser coverage and focused Phase 6 mock Chromium checks. Earlier saved Phase 5/6 fixture versions passed in rolled-back remote transactions on Make smile; the current edited fixture files have not been rerun in full. Phase 5/6/7 migrations and two Phase 7 corrective migrations are applied on Make smile; targeted rollback-only Phase 7 admin/user, template-publication, and entitlement-revoke probes passed and left zero fixture rows. Smile Creation was not changed because its independent schema is incompatible with these Make smile migrations. Live Auth, REST, Storage API, Razorpay, publishing, email, full Phase 6/7 E2E, and production lifecycle journeys remain unverified.
+**Status:** Phase 2–7 local unit coverage passes (**230 tests across 33 files**), with historical desktop/mobile browser coverage and focused Phase 6 mock Chromium checks. Earlier saved Phase 5/6 fixture versions passed in rolled-back remote transactions on Make smile; the current edited fixture files have not been rerun in full. Phase 5/6/7 migrations and two Phase 7 corrective migrations are applied on Make smile; targeted rollback-only Phase 7 admin/user, template-publication, and entitlement-revoke probes passed and left zero fixture rows. Smile Creation was not changed because its independent schema is incompatible with these Make smile migrations. Live Auth, REST, Storage API, Razorpay, publishing, email, full Phase 6/7 E2E, and production lifecycle journeys remain unverified.
 
 ## Current implementation inventory
 
 | Suite | Command | Verified result |
 | --- | --- | --- |
-| Unit | `npm test` | **226 tests passed across 33 files**, including Phase 7 admin/catalog/security and SQL regression contracts |
+| Unit | `npm test` | **230 tests passed across 33 files**, including Phase 7 admin/catalog/security and SQL regression contracts |
 | Browser (historical) | `npm run test:e2e` | 112 tests passed against the rebuilt production server across desktop and mobile Chromium; this predates Phase 6 and was not rerun for Phase 6 |
 | Phase 6 mock browser | Custom desktop/mobile Chromium checks against the local fixture | Active/expired rendering, canonical metadata, QR download controls, and private-field exclusion passed; not live Supabase evidence |
 | Type checking | `npm run typecheck` | Passed |

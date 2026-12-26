@@ -30,9 +30,11 @@ not silently replaced with static templates.
 
 - `/admin` is guarded by `requireAdmin`.
 - `requireAdmin` verifies the Supabase Auth user, checks `profiles.suspended_at`,
-  and then checks the `admin` role in `user_roles` through the server-only
-  service-role client. Browser metadata and browser-supplied actor IDs are not
-  trusted.
+  requires the normalized Auth email to be exactly `sachi26698@gmail.com`, and
+  then checks the `admin` role in `user_roles` through the server-only
+  service-role client. Missing or different emails fail closed with `403` before
+  the privileged role lookup. Browser metadata and browser-supplied actor IDs
+  are not trusted.
 - The protected dashboard, account, checkout, editor, preview, and share pages
   also use the suspension-aware user boundary.
 - Admin mutations require a same-origin request. Destructive and privileged
@@ -121,7 +123,7 @@ npm test
 npm run build
 ```
 
-The full local suite currently passes **226 tests across 33 files**, including
+The full local suite currently passes **230 tests across 33 files**, including
 renderer, exact-version, preview-path, pagination, moderation, publication-ID,
 and owner-scoping regressions. The Phase 7 tests use mocked Supabase boundaries
 and local source/contract checks; the separate rolled-back SQL probes above
