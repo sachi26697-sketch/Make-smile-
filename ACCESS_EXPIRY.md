@@ -1,6 +1,6 @@
 # Access Expiry
 
-**Status:** Phase 3–6 entitlement, publication, payment, expiry, deletion, and admin code is implemented locally. Saved SQL verification, targeted entitlement-window transactions, and a combined Phase 6 rollback-only behavior probe pass; live Auth/Storage/email/Razorpay journeys and production scheduling/deployment remain unverified. The `20261226050000_phase5_entitlement_window.sql` and `20261226060000_phase6_publishing.sql` migrations are local drafts.
+**Status:** Make smile has the Phase 5 entitlement-window, Phase 6 publishing, and Phase 6 access-window fix migrations applied. Earlier saved Phase 5/6 fixture versions passed in rolled-back remote transactions with cleanup; the current locally edited fixture files have not been rerun in full. Phase 7 super-admin and its two corrective migrations are also applied on Make smile; targeted rollback-only admin, publication, and entitlement-revoke probes passed. Smile Creation was not changed because its independent schema is incompatible with these Make smile migrations. Live Auth/Storage/email/Razorpay journeys and production scheduling/deployment remain unverified; no new Vercel deployment occurred.
 
 ## 1. Entitlement rules
 
@@ -99,6 +99,16 @@ If there are no projects, the UI shows a truthful empty state rather than a fake
 The outbox records the intended notification. Email sending is a separate provider operation with retries and an idempotency key. A queued or API-accepted email is not described as delivered to the inbox. If no email provider is approved, the implementation must not silently claim that notification was sent; an in-app status can be used only after it is actually implemented.
 
 ## 8. Expiry test cases
+
+Earlier saved versions of `supabase/tests/phase5_entitlement_window_verification.sql`
+and `supabase/tests/phase6_publishing_verification.sql` returned
+`phase5_entitlement_window_verification_passed` and
+`phase6_publishing_verification_passed` respectively in rolled-back remote
+transactions, with zero fixture users, projects, sites, and jobs after cleanup.
+The current local edits—including Phase 6 stale-metadata/draft-version
+assertions and Phase 5 fixture syntax changes—have not been rerun in full. Their
+pending-order predicate remains `status = 'pending'`; rerun the current fixtures
+before treating the added assertions as validated.
 
 - Access is denied at the exact expiry boundary, including with a valid login.
 - Public share and media routes stop working at expiry without waiting for cron.

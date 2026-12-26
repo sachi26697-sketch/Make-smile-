@@ -47,6 +47,14 @@ describe('Phase 7 database safety contract — local static checks', () => {
     expect(functionBody('admin_publish_template_version')).toContain('Only draft template versions can be published');
   });
 
+  it('uses valid template IDs and owner-scoped entitlement lifecycle queries', () => {
+    const publish = functionBody('admin_publish_template_version');
+    expect(publish).toContain('select id into v_template_id from public.templates');
+    expect(publish).not.toContain('select template_id into v_template_id');
+    const revoke = functionBody('admin_revoke_entitlement');
+    expect(revoke.match(/user_id = v_entitlement\.user_id/g)).toHaveLength(5);
+  });
+
   it('does not resurrect deleted sites or validate reactivation against a newer project version', () => {
     const body = functionBody('admin_moderate_site');
     expect(body).toContain('Deleted publications cannot be reactivated');

@@ -1,13 +1,13 @@
 begin;
 
 insert into auth.users (id, instance_id, aud, role, created_at, updated_at, raw_app_meta_data, raw_user_meta_data)
-values ('10000000-0000-4000-8000-000000000980', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', now(), now(), $json${"provider":"email","providers":["email"]}$json$, $json${}$json$);
+values ('10000000-0000-4000-8000-000000000980', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', now(), now(), '{"provider":"email","providers":["email"]}', '{}');
 
 insert into public.user_projects (id, owner_id, template_id, template_version_id, title, content, settings, access_expires_at)
 select '50000000-0000-4000-8000-000000000980', '10000000-0000-4000-8000-000000000980', t.id, tv.id,
   'Entitlement window verification',
-  $json${"recipient":"Phase 5","message":"A test message","wish":"A test wish"}$json$,
-  $json${"theme":"blush","layout":"card","accent":"#a43f58","font":"display","images":[],"sections":[{"id":"section-1","label":"Recipient","fieldKey":"recipient","enabled":true},{"id":"section-2","label":"Birthday message","fieldKey":"message","enabled":true},{"id":"section-3","label":"Hidden wish","fieldKey":"wish","enabled":true}],"effects":{"entrance":"fade","floatingHearts":false,"confetti":false,"scrollReveal":true,"pageTransition":"fade"},"audio":{"enabled":false,"volume":0.45,"asset":null},"button":{"enabled":true,"label":"Keep this memory","action":"copy"}}$json$,
+  '{"recipient":"Phase 5","message":"A test message","wish":"A test wish"}',
+  '{"theme":"blush","layout":"card","accent":"#a43f58","font":"display","images":[],"sections":[{"id":"section-1","label":"Recipient","fieldKey":"recipient","enabled":true},{"id":"section-2","label":"Birthday message","fieldKey":"message","enabled":true},{"id":"section-3","label":"Hidden wish","fieldKey":"wish","enabled":true}],"effects":{"entrance":"fade","floatingHearts":false,"confetti":false,"scrollReveal":true,"pageTransition":"fade"},"audio":{"enabled":false,"volume":0.45,"asset":null},"button":{"enabled":true,"label":"Keep this memory","action":"copy"}}',
   now() + interval '1 hour'
 from public.templates t
 join public.template_versions tv on tv.template_id = t.id and tv.version_number = 1
