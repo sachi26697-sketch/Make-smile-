@@ -13,7 +13,7 @@
 | Phase 1 public scope | Accepted by user on 2026-12-25 | Verified public foundation and initial catalog |
 | Phase 2 marketplace/demo scope | Implemented locally; approval gate remains | User authorized this scope on 2026-12-25; 13 templates, marketplace, details, and read-only demos are implemented |
 | Visual editor | Implemented locally; explicitly authorized earlier | Three-panel studio, responsive canvas, schema-driven editing, private drafts, autosave/manual save, recovery, undo/redo, history/restore, media controls, and locked preview |
-| Next.js application | Implemented and verified locally | Typecheck, **226 unit tests across 33 files**, and production build pass |
+| Next.js application | Implemented and verified locally | Typecheck, **230 unit tests across 33 files**, and production build pass |
 | Supabase Auth routes and UI | Implemented locally; live account journeys unverified | Browser/server clients, cookie-session proxy, forms, recovery/reset handlers, and protected dashboard shell exist |
 | Session/origin handling | Implemented and regression-tested | Host-based same-origin checks and Host-based Auth redirects pass unit/browser tests and local/proxy-header probes |
 | Database migrations and RLS | 20 local migration files; Make smile SQL applied, with rollback evidence | Phase 3/4/5 checks passed historically. Make smile now has Phase 5 entitlement-window, Phase 6 publishing/access-window fix, Phase 7 super-admin, publication-fix, and entitlement-scope-fix records. Earlier Phase 5/6 fixture versions passed; current edited fixture files await full reruns. Targeted Phase 7 rollback probes pass; Smile Creation is unchanged pending schema-compatible review |
@@ -27,13 +27,14 @@
 ## Current verification
 
 - `npm run typecheck`: passed.
-- `npm test`: **226 tests passed across 33 files**, including Phase 7 local route/catalog/security contracts and publication/owner-scoping SQL regression assertions.
+- `npm test`: **230 tests passed across 33 files**, including Phase 7 local route/catalog/security contracts and publication/owner-scoping SQL regression assertions.
 - Focused Phase 5/6 publishing/lifecycle suites: **31 tests passed across 4 files**.
 - `npm run build`: passed after the Phase 6 editor/publishing and Phase 7 admin/catalog changes, including `/admin`, admin APIs, `/s/[slug]`, `/share/[slug]`, publish, QR, and public-media routes.
 - Earlier saved versions of the Phase 5 entitlement-window and Phase 6 publishing fixtures passed in rolled-back remote transactions on Make smile, with zero disposable users/projects/sites/jobs after cleanup. The current locally edited fixture files have not been rerun in full; their new assertions remain pending validation.
 - Phase 7 rollback-only probes passed `phase7_admin_user_behavior_passed`, `phase7_template_publication_behavior_passed`, and `phase7_entitlement_revoke_behavior_passed`. The valid owner current/future-window revoke probe verified public denial, future metadata preservation, current-row revocation, and future-row preservation. A cross-user fixture was rejected by the `(project_id,user_id)` foreign key, so cross-user revocation remains unproven live.
 - Follow-up Phase 7 queries returned zero probe users, roles, projects, sites, entitlements, templates, and categories. All 27 administrative/helper functions passed service/anonymous privilege checks.
 - After explicit user confirmation, the sole existing Make smile profile was promoted from `user` to `admin`; verification returned `admin_roles=1`, `user_roles=0`, and `profiles=1`. No new user or credential was created.
+- A later explicit access restriction allows only `sachi26698@gmail.com` for the admin panel. The existing requested account was promoted and other admin roles were revoked without creating a user; verification returned `admin_roles=1`, `requested_admins=1`, `other_admins=0`, and `profiles=2`.
 - The admin page fallback now distinguishes anonymous sign-in (`401`), authenticated non-admin restriction (`403`), and unavailable configuration (`503`); `tests/unit/phase7-admin-page.test.ts` covers these states and successful guard rendering.
 - The recorded SQL fixtures and rollback probes are database behavior evidence, not live Auth/REST/Storage verification; current edited Phase 5/6 fixture additions remain pending full reruns.
 - Historical full Playwright run against the rebuilt production server: **112 tests passed** across desktop Chromium and iPhone 13-emulated Chromium. This predates Phase 6; full Phase 6 `npm run test:e2e` has not been rerun.

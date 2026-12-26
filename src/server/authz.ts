@@ -3,6 +3,8 @@ import { getCurrentUser, createSupabaseServerClient } from '@/server/supabase/se
 import { createSupabaseServiceClient } from '@/server/supabase/service';
 import { HttpError } from '@/server/http';
 
+const ADMIN_ALLOWED_EMAIL = 'sachi26698@gmail.com';
+
 export async function requireUser(): Promise<User> {
   const { user, configured } = await getCurrentUser();
   if (!configured) throw new HttpError(503, 'Authentication is not configured');
@@ -27,6 +29,11 @@ export async function requireUser(): Promise<User> {
 /** Admin role is read only through the service client after Auth verification. */
 export async function requireAdmin(): Promise<User> {
   const user = await requireUser();
+  // The approved identity is a second server-side boundary. A missing or
+  // different email fails closed before any privileged role lookup.
+  if (user.email?.trim().toLowerCase() !== ADMIN_ALLOWED_EMAIL) {
+    throw new HttpError(403, 'Administrator access required');
+  }
   const service = createSupabaseServiceClient();
   if (!service) throw new HttpError(503, 'Privileged authorization is not configured');
   const { data, error } = await service
